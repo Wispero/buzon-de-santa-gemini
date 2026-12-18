@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="noche-polar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>La Correspondencia de Santa · Vertex AI + Cloud Firestore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">📮</span>
+        <div>
+          <h1>La Correspondencia de Santa <span class="version-pill">Vertex AI + Firestore</span></h1>
+          <p class="subtitle">12 días construyendo con Gemini · Persistencia real en la nube</p>
+        </div>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Cambiar diseño visual">
+        <span class="switcher-label">Diseño:</span>
+        <button type="button" class="theme-btn is-active" aria-pressed="true" data-theme-target="noche-polar">
+          🌌 Noche Polar
+        </button>
+        <button type="button" class="theme-btn" aria-pressed="false" data-theme-target="polo-clasico">
+          🎄 Polo Clásico
+        </button>
+        <button type="button" class="theme-btn" aria-pressed="false" data-theme-target="taller-calido">
+          🕯️ Taller Cálido
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card compose-card" aria-labelledby="compose-title">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">Dirección de Logística del Polo Norte S.A. de C.V.</span>
+            <h2 id="compose-title">Escribe tu carta a Santa</h2>
+          </div>
+          <div class="wax-seal" aria-hidden="true">★</div>
+        </div>
+
+        <p class="persona-banner">
+          <strong>🎅 Santa en turno:</strong> Veterano irónico impulsado por
+          <strong>Gemini en Vertex AI</strong>. Cada carta y respuesta se guarda automáticamente en
+          <strong>Cloud Firestore</strong> para que ningún deseo se pierda en la nieve.
+        </p>
+
+        <form id="letter-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="sender-name">Tu nombre *</label>
+              <input
+                id="sender-name"
+                name="nombre"
+                type="text"
+                placeholder="Ej. Angel"
+                maxlength="80"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="sender-city">Ciudad o país</label>
+              <input
+                id="sender-city"
+                name="ciudad"
+                type="text"
+                placeholder="Ej. Monterrey, MX"
+                maxlength="80"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sender-behavior">¿Qué tan bien te portaste este año? (Sé honesto, auditamos)</label>
+            <select id="sender-behavior" name="comportamiento">
+              <option value="Impecable (según yo)">😇 Impecable (según yo)</option>
+              <option value="Bien, pero con asteriscos sospechosos" selected>😏 Bien, pero con asteriscos sospechosos</option>
+              <option value="Caótico funcional">⚡ Caótico funcional</option>
+              <option value="Necesito abogado navideño">⚖️ Necesito abogado navideño</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="letter-message">Tu carta y deseos *</label>
+              <span id="char-count" class="char-count">0 / 1200</span>
+            </div>
+            <textarea
+              id="letter-message"
+              name="mensaje"
+              rows="5"
+              maxlength="1200"
+              placeholder="Querido Santa, este año quiero pedirte... (puedes escribir en español, inglés o cualquier idioma)"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+            <button id="submit-btn" type="submit" class="primary-btn">
+              <span>Enviar y guardar en Firestore</span>
+              <span aria-hidden="true">✉️</span>
+            </button>
+          </div>
+        </form>
+
+        <section id="latest-reply-box" class="latest-reply-box is-hidden" aria-live="polite">
+          <div class="latest-reply-header">
+            <span>✨ Respuesta guardada en Cloud Firestore</span>
+            <span id="latest-reply-model" class="model-tag"></span>
+          </div>
+          <p id="latest-reply-text" class="latest-reply-text"></p>
+        </section>
+      </section>
+
+      <section class="card mailbox-card" aria-labelledby="mailbox-title">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">Gestor de datos · Cloud Firestore</span>
+            <h2 id="mailbox-title">Buzón y administración</h2>
+          </div>
+          <span id="letters-counter" class="count-pill">0 cartas</span>
+        </div>
+
+        <div class="stats-strip" aria-label="Resumen de cartas por estado">
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-pendiente">0</span>
+            <span class="stat-label">📋 Auditoría</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-aprobada">0</span>
+            <span class="stat-label">✅ Aprobadas</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-en_trineo">0</span>
+            <span class="stat-label">🛷 En trineo</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-carbon">0</span>
+            <span class="stat-label">🪨 Carbón</span>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Buscar por nombre, ciudad o deseo..."
+            aria-label="Buscar cartas"
+          />
+          <select id="status-filter" aria-label="Filtrar por estado">
+            <option value="all">Todos los estados</option>
+            <option value="pendiente">📋 En auditoría</option>
+            <option value="aprobada">✅ Aprobada</option>
+            <option value="en_trineo">🛷 En trineo</option>
+            <option value="carbon">🪨 Revisión carbón</option>
+          </select>
+          <button id="refresh-btn" type="button" class="ghost-btn" title="Recargar desde Cloud Firestore">
+            ↻
+          </button>
+        </div>
+
+        <div id="letters-list" class="letters-list" aria-live="polite">
+          <p class="empty-state">Conectando con Cloud Firestore...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="cloud-meta">
+        <span class="status-dot" id="health-dot"></span>
+        <span id="cloud-status">Conectando con Vertex AI y Cloud Firestore...</span>
+      </div>
+      <div class="project-chip">
+        Google Cloud Project: <strong id="project-id">gdp-event-ibmq3e</strong>
+      </div>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
